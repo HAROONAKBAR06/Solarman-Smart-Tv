@@ -1,0 +1,6 @@
+{
+  "name": "SolarView TV — SolarmanPV Living Room Display",
+  "description": "Living room Smart TV & Android TV display for SolarmanPV solar monitoring with standard TV remote D-pad navigation, in-app virtual mouse cursor, and Android TV APK wrapper export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
