@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>SolarView TV — Live Power Flow</title>
+<meta name="theme-color" content="#0b1120">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#0b1120;color:#f1f5f9;font-family:Arial,Helvetica,sans-serif}
+.hud-left{position:fixed;top:14px;left:18px;z-index:20;text-align:left}
+.clock-main{font-size:15px;font-weight:bold;color:#e2e8f0;letter-spacing:0.4px}
+.clock-sub{font-size:12px;color:#64748b;margin-top:3px}
+.fs-btn{position:fixed;top:14px;right:18px;z-index:20;padding:7px 14px;background:#162238;color:#cbd5e1;border:1px solid #334155;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer}
+.fs-btn:hover{background:#1e293b;color:#ffffff}
+table.stage{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
+td.cell-c{text-align:center;vertical-align:middle;padding:0}
+tr.r-top{height:30%}
+tr.r-mid{height:40%}
+tr.r-bot{height:30%}
+table.mid{width:92%;max-width:1120px;margin:0 auto;border-collapse:collapse;table-layout:fixed}
+td.m-card{width:25%;vertical-align:middle;text-align:center}
+td.m-line{width:17%;vertical-align:middle;padding:0 10px}
+td.m-hub{width:16%;vertical-align:middle;text-align:center}
+.card{display:inline-block;width:100%;max-width:270px;min-width:190px;padding:15px 16px;background:#10192d;border:1px solid #26354f;border-radius:14px;text-align:left}
+.c-sol{border-color:#6b4e1b}
+.c-bat{border-color:#135e46}
+.c-load{border-color:#13567a}
+.c-gok{border-color:#135e46}
+.c-gbuy{border-color:#7f2538}
+table.ci{width:100%;border-collapse:collapse}
+td.ic{width:48px;vertical-align:middle}
+td.tx{vertical-align:middle;padding-left:12px}
+.ib{width:46px;height:46px;border-radius:10px;text-align:center;padding-top:10px}
+.ib-sol{background:#292118;color:#f59e0b}
+.ib-bat{background:#0e2926;color:#10b981}
+.ib-load{background:#0f273c;color:#0ea5e9}
+.ib-gok{background:#0e2926;color:#10b981}
+.ib-gbuy{background:#2e1522;color:#fb7185}
+.lbl{font-size:14px;color:#94a3b8;margin:0 0 4px 0;white-space:nowrap}
+.val{font-size:26px;font-weight:bold;margin:0;white-space:nowrap}
+.v-sol{color:#fcd34d}
+.v-bat{color:#34d399}
+.v-load{color:#38bdf8}
+.v-gok{color:#34d399}
+.v-gbuy{color:#fda4af}
+.hub{display:inline-block;width:116px;height:106px;padding-top:20px;background:#17233a;border:1px solid #475569;border-radius:16px;text-align:center}
+.hub-t{font-size:14px;font-weight:bold;color:#e2e8f0;margin-top:6px}
+.vl-t{width:5px;height:52px;margin:8px auto 0 auto;border-radius:3px;background:#1e293b}
+.vl-b{width:5px;height:52px;margin:0 auto 8px auto;border-radius:3px;background:#1e293b}
+.hl{width:100%;height:5px;border-radius:3px;background:#1e293b}
+@-webkit-keyframes mR{from{background-position:0 0}to{background-position:26px 0}}
+@keyframes mR{from{background-position:0 0}to{background-position:26px 0}}
+@-webkit-keyframes mL{from{background-position:26px 0}to{background-position:0 0}}
+@keyframes mL{from{background-position:26px 0}to{background-position:0 0}}
+@-webkit-keyframes mD{from{background-position:0 0}to{background-position:0 26px}}
+@keyframes mD{from{background-position:0 0}to{background-position:0 26px}}
+@-webkit-keyframes mU{from{background-position:0 26px}to{background-position:0 0}}
+@keyframes mU{from{background-position:0 26px}to{background-position:0 0}}
+.f-sol{background-color:transparent;background-image:-webkit-linear-gradient(top,#f59e0b 55%,#1e293b 55%);background-image:linear-gradient(to bottom,#f59e0b 55%,#1e293b 55%);background-size:5px 26px;-webkit-animation:mD 0.9s linear infinite;animation:mD 0.9s linear infinite}
+.f-bdis{background-color:transparent;background-image:-webkit-linear-gradient(left,#10b981 55%,#1e293b 55%);background-image:linear-gradient(to right,#10b981 55%,#1e293b 55%);background-size:26px 5px;-webkit-animation:mR 0.9s linear infinite;animation:mR 0.9s linear infinite}
+.f-bchg{background-color:transparent;background-image:-webkit-linear-gradient(left,#10b981 55%,#1e293b 55%);background-image:linear-gradient(to right,#10b981 55%,#1e293b 55%);background-size:26px 5px;-webkit-animation:mL 0.9s linear infinite;animation:mL 0.9s linear infinite}
+.f-load{background-color:transparent;background-image:-webkit-linear-gradient(left,#0ea5e9 55%,#1e293b 55%);background-image:linear-gradient(to right,#0ea5e9 55%,#1e293b 55%);background-size:26px 5px;-webkit-animation:mR 0.9s linear infinite;animation:mR 0.9s linear infinite}
+.f-gexp{background-color:transparent;background-image:-webkit-linear-gradient(top,#10b981 55%,#1e293b 55%);background-image:linear-gradient(to bottom,#10b981 55%,#1e293b 55%);background-size:5px 26px;-webkit-animation:mD 0.9s linear infinite;animation:mD 0.9s linear infinite}
+.f-gimp{background-color:transparent;background-image:-webkit-linear-gradient(top,#fb7185 55%,#1e293b 55%);background-image:linear-gradient(to bottom,#fb7185 55%,#1e293b 55%);background-size:5px 26px;-webkit-animation:mU 0.9s linear infinite;animation:mU 0.9s linear infinite}
+.awake{position:fixed;right:0;bottom:0;width:1px;height:1px;background:#0b1120}
+</style>
+</head>
+<body>
+<div class="hud-left">
+  <div id="pkt-clock" class="clock-main">--:--:-- -- PKT</div>
+  <div id="pkt-updated" class="clock-sub">Updated: --:--:-- -- PKT</div>
+</div>
+<button id="fs-btn" type="button" class="fs-btn">Full Screen</button>
+
+<table class="stage">
+  <tr class="r-top">
+    <td class="cell-c">
+      <div class="card c-sol">
+        <table class="ci"><tr>
+          <td class="ic"><div class="ib ib-sol"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="6.3" y1="17.7" x2="4.9" y2="19.1"/><line x1="19.1" y1="4.9" x2="17.7" y2="6.3"/></svg></div></td>
+          <td class="tx"><p class="lbl">Solar Array</p><p id="sol-v" class="val v-sol">-- W</p></td>
+        </tr></table>
+      </div>
+      <div id="l-sol" class="vl-t"></div>
+    </td>
+  </tr>
+  <tr class="r-mid">
+    <td class="cell-c">
+      <table class="mid"><tr>
+        <td class="m-card">
+          <div class="card c-bat">
+            <table class="ci"><tr>
+              <td class="ic"><div class="ib ib-bat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><polyline points="11 9 9 12 13 12 11 15"/></svg></div></td>
+              <td class="tx"><p id="bat-l" class="lbl">Battery · --%</p><p id="bat-v" class="val v-bat">-- W</p></td>
+            </tr></table>
+          </div>
+        </td>
+        <td class="m-line"><div id="l-bat" class="hl"></div></td>
+        <td class="m-hub">
+          <div class="hub">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <div class="hub-t">Inverter</div>
+          </div>
+        </td>
+        <td class="m-line"><div id="l-load" class="hl"></div></td>
+        <td class="m-card">
+          <div class="card c-load">
+            <table class="ci"><tr>
+              <td class="ic"><div class="ib ib-load"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div></td>
+              <td class="tx"><p class="lbl">Home Load</p><p id="load-v" class="val v-load">-- W</p></td>
+            </tr></table>
+          </div>
+        </td>
+      </tr></table>
+    </td>
+  </tr>
+  <tr class="r-bot">
+    <td class="cell-c">
+      <div id="l-grid" class="vl-b"></div>
+      <div id="g-card" class="card c-gok">
+        <table class="ci"><tr>
+          <td class="ic"><div id="g-ib" class="ib ib-gok"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20"/><path d="M4 6h16"/><path d="M6 10h12"/><path d="M8 6l-2 4"/><path d="M16 6l2 4"/></svg></div></td>
+          <td class="tx"><p id="g-l" class="lbl">Grid Balanced</p><p id="g-v" class="val v-gok">-- W</p></td>
+        </tr></table>
+      </div>
+    </td>
+  </tr>
+</table>
+<div id="awake" class="awake"></div>
+
+<script type="text/javascript">
+(function () {
+  var offsetMs = 0;
+  var awakeFlag = false;
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  function formatPkt(utcMs) {
+    var d = new Date(utcMs + 5 * 3600000);
+    var h = d.getUTCHours();
+    var m = d.getUTCMinutes();
+    var s = d.getUTCSeconds();
+    var ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12;
+    if (h === 0) h = 12;
+    return pad2(h) + ':' + pad2(m) + ':' + pad2(s) + ' ' + ap + ' PKT';
+  }
+
+  function setText(id, txt) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (typeof el.innerText !== 'undefined') {
+      el.innerText = txt;
+    } else {
+      el.textContent = txt;
+    }
+  }
+
+  function setClass(id, cls) {
+    var el = document.getElementById(id);
+    if (el) el.className = cls;
+  }
+
+  function fmtW(w) {
+    var a = Math.abs(Number(w) || 0);
+    if (a >= 1000) return (a / 1000).toFixed(2) + ' kW';
+    return Math.round(a) + ' W';
+  }
+
+  function tickClock() {
+    setText('pkt-clock', formatPkt(new Date().getTime() + offsetMs));
+  }
+
+  function updateFsButton() {
+    var btn = document.getElementById('fs-btn');
+    if (!btn) return;
+    var active = Boolean(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement
+    );
+    btn.style.display = active ? 'none' : 'block';
+  }
+
+  function enterFullscreen() {
+    var docEl = document.documentElement;
+    if (docEl.requestFullscreen) {
+      docEl.requestFullscreen();
+    } else if (docEl.mozRequestFullScreen) {
+      docEl.mozRequestFullScreen();
+    } else if (docEl.webkitRequestFullscreen) {
+      docEl.webkitRequestFullscreen();
+    } else if (docEl.msRequestFullscreen) {
+      docEl.msRequestFullscreen();
+    }
+  }
+
+  function render(d) {
+    var sW = Number(d.solarW) || 0;
+    var bW = Number(d.batteryW) || 0;
+    var soc = Math.round(Number(d.batterySoc) || 0);
+    var lW = Number(d.loadW) || 0;
+    var gW = Number(d.gridW) || 0;
+
+    setText('sol-v', fmtW(sW));
+    setClass('l-sol', sW > 15 ? 'vl-t f-sol' : 'vl-t');
+
+    if (bW < -20) {
+      setText('bat-l', 'Discharging · ' + soc + '%');
+      setText('bat-v', fmtW(bW));
+      setClass('l-bat', 'hl f-bdis');
+    } else if (bW > 20) {
+      setText('bat-l', 'Charging · ' + soc + '%');
+      setText('bat-v', fmtW(bW));
+      setClass('l-bat', 'hl f-bchg');
+    } else {
+      setText('bat-l', 'Battery · ' + soc + '%');
+      setText('bat-v', '0 W');
+      setClass('l-bat', 'hl');
+    }
+
+    setText('load-v', fmtW(lW));
+    setClass('l-load', lW > 15 ? 'hl f-load' : 'hl');
+
+    if (gW > 20) {
+      setText('g-l', 'Grid Exporting');
+      setText('g-v', fmtW(gW));
+      setClass('g-card', 'card c-gok');
+      setClass('g-ib', 'ib ib-gok');
+      setClass('g-v', 'val v-gok');
+      setClass('l-grid', 'vl-b f-gexp');
+    } else if (gW < -20) {
+      setText('g-l', 'Grid Importing');
+      setText('g-v', fmtW(gW));
+      setClass('g-card', 'card c-gbuy');
+      setClass('g-ib', 'ib ib-gbuy');
+      setClass('g-v', 'val v-gbuy');
+      setClass('l-grid', 'vl-b f-gimp');
+    } else {
+      setText('g-l', 'Grid Balanced');
+      setText('g-v', '0 W');
+      setClass('g-card', 'card c-gok');
+      setClass('g-ib', 'ib ib-gok');
+      setClass('g-v', 'val v-gok');
+      setClass('l-grid', 'vl-b');
+    }
+
+    if (typeof d.serverTimeMs === 'number') {
+      offsetMs = d.serverTimeMs - new Date().getTime();
+      setText('pkt-updated', 'Updated: ' + formatPkt(d.serverTimeMs));
+      tickClock();
+    }
+    if (d.error) {
+      setText('pkt-updated', 'Updated: ' + d.error);
+    }
+  }
+
+  function poll() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/live?t=' + new Date().getTime(), true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4 && xhr.status === 200) {
+        try {
+          render(JSON.parse(xhr.responseText));
+        } catch (e) {}
+      }
+    };
+    xhr.send(null);
+  }
+
+  var fsBtn = document.getElementById('fs-btn');
+  if (fsBtn) {
+    fsBtn.onclick = enterFullscreen;
+  }
+
+  document.addEventListener('fullscreenchange', updateFsButton);
+  document.addEventListener('webkitfullscreenchange', updateFsButton);
+  document.addEventListener('mozfullscreenchange', updateFsButton);
+  document.addEventListener('MSFullscreenChange', updateFsButton);
+
+  tickClock();
+  poll();
+  setInterval(tickClock, 1000);
+  setInterval(poll, 20000);
+  setInterval(function () {
+    var p = document.getElementById('awake');
+    if (p) {
+      awakeFlag = !awakeFlag;
+      p.style.backgroundColor = awakeFlag ? '#0b1120' : '#0c1222';
+    }
+  }, 30000);
+
+  if (window.navigator && navigator.serviceWorker) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js');
+    });
+  }
+})();
+</script>
+</body>
+</html>

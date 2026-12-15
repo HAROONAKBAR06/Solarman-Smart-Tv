@@ -5,7 +5,7 @@
   "description": "Living room Smart TV and Android TV display for SolarmanPV solar monitoring with TV remote D-pad navigation and an in-app virtual mouse cursor.",
   "start_url": "/",
   "scope": "/",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "landscape",
   "theme_color": "#090D16",
   "background_color": "#090D16",
