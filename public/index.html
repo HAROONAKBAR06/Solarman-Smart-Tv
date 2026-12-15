@@ -269,11 +269,20 @@ td.tx{vertical-align:middle;padding-left:12px}
     var xhr = new XMLHttpRequest();
     xhr.open('GET', '/api/live?t=' + new Date().getTime(), true);
     xhr.onreadystatechange = function () {
-      if (xhr.readyState === 4 && xhr.status === 200) {
-        try {
-          render(JSON.parse(xhr.responseText));
-        } catch (e) {}
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          try {
+            render(JSON.parse(xhr.responseText));
+          } catch (e) {
+            setText('pkt-updated', 'Invalid JSON from /api/live');
+          }
+        } else {
+          setText('pkt-updated', 'API error: HTTP ' + (xhr.status || 'Network'));
+        }
       }
+    };
+    xhr.onerror = function () {
+      setText('pkt-updated', 'Cannot reach /api/live');
     };
     xhr.send(null);
   }

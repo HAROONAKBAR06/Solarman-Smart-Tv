@@ -1,6 +1,5 @@
-const CACHE_NAME = 'solarview-tv-v1';
+const CACHE_NAME = 'solarview-tv-v2';
 const PRECACHE_URLS = [
-  '/',
   '/manifest.json',
   '/icon-192x192.png',
   '/icon-512x512.png',
@@ -38,14 +37,6 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/')) return;
 
   event.respondWith(
-    fetch(request)
-      .then((response) => {
-        if (response && response.status === 200 && response.type === 'basic') {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match('/')))
+    fetch(request).catch(() => caches.match(request))
   );
 });
