@@ -70,6 +70,21 @@ td.tx{vertical-align:middle;padding-left:12px}
 .f-gexp{background-color:transparent;background-image:-webkit-linear-gradient(top,#10b981 55%,#1e293b 55%);background-image:linear-gradient(to bottom,#10b981 55%,#1e293b 55%);background-size:5px 26px;-webkit-animation:mD 0.9s linear infinite;animation:mD 0.9s linear infinite}
 .f-gimp{background-color:transparent;background-image:-webkit-linear-gradient(top,#fb7185 55%,#1e293b 55%);background-image:linear-gradient(to bottom,#fb7185 55%,#1e293b 55%);background-size:5px 26px;-webkit-animation:mU 0.9s linear infinite;animation:mU 0.9s linear infinite}
 .awake{position:fixed;right:0;bottom:0;width:1px;height:1px;background:#0b1120}
+@-webkit-keyframes batAlert {
+  0%, 100% { border-color: #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.45); }
+  50% { border-color: #45121b; box-shadow: none; }
+}
+@keyframes batAlert {
+  0%, 100% { border-color: #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.45); }
+  50% { border-color: #45121b; box-shadow: none; }
+}
+.c-bat-low {
+  border-width: 2px;
+  border-color: #ef4444;
+  -webkit-animation: batAlert 1.1s ease-in-out infinite;
+  animation: batAlert 1.1s ease-in-out infinite;
+}
+
 </style>
 </head>
 <body>
@@ -95,7 +110,7 @@ td.tx{vertical-align:middle;padding-left:12px}
     <td class="cell-c">
       <table class="mid"><tr>
         <td class="m-card">
-          <div class="card c-bat">
+          <div id="bat-card" class="card c-bat">
             <table class="ci"><tr>
               <td class="ic"><div class="ib ib-bat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><polyline points="11 9 9 12 13 12 11 15"/></svg></div></td>
               <td class="tx"><p id="bat-l" class="lbl">Battery · --%</p><p id="bat-v" class="val v-bat">-- W</p></td>
